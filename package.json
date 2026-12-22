@@ -2,17 +2,23 @@
   "name": "altv-admin-commands",
   "version": "1.0.0",
   "description": "A standalone admin command system for alt:V servers",
-  "main": "server/server.js",
+  "main": "dist/server/server.js",
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w"
   },
-  "keywords": ["altv", "admin", "commands", "typescript"],
-  "author": "Your Name",
+  "keywords": [
+    "altv",
+    "admin",
+    "commands",
+    "typescript"
+  ],
+  "author": "30Msearchtime",
   "license": "MIT",
   "devDependencies": {
-    "@altv/types-server": "latest",
-    "@altv/types-shared": "latest",
+    "@altv/types-server": "^16.0.0",
+    "@altv/types-shared": "^16.0.0",
     "typescript": "^5.6.0"
-  }
+  },
+  "type": "module"
 }

@@ -10,15 +10,13 @@ export interface AdminConfig {
 }
 
 export const config: AdminConfig = {
-  // Admin player names (case-sensitive)
-  admins: [
-    "PlayerName1",
-    "PlayerName2"
-  ],
+  // Social Club IDs of all admins, e.g. ["123456789"].
+  // The server log shows a player's ID when they try a command without permission.
+  admins: [],
   
   enableLogging: true,
   
-  // Individual permissions per command (optional, if empty = all admins)
+  // Individual permissions per command (Social Club IDs, empty = all admins)
   permissions: {
     heal: [],
     armor: [],

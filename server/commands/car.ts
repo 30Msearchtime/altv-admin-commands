@@ -1,6 +1,9 @@
 import * as alt from 'alt-server';
 import { PermissionManager } from '../utils/permissions.js';
 
+const SPAWN_DISTANCE = 5;
+const DRIVER_SEAT = 1;
+
 export function carCommand(player: alt.Player, args: string[]): void {
   if (!PermissionManager.hasPermission(player, 'car')) {
     PermissionManager.sendError(player, 'You do not have permission for this command!');
@@ -15,29 +18,27 @@ export function carCommand(player: alt.Player, args: string[]): void {
   }
 
   try {
-    // Calculate position in front of player
-    const forwardVector = alt.getForwardVector(player.rot);
-    const spawnPos = {
-      x: player.pos.x + forwardVector.x * 5,
-      y: player.pos.y + forwardVector.y * 5,
-      z: player.pos.z
-    };
+    // Calculate position in front of player (rotation is in radians)
+    const heading = player.rot.z;
+    const { x, y, z } = player.pos;
 
-    // Spawn vehicle
+    // Throws if the model does not exist
     const vehicle = new alt.Vehicle(
       modelName,
-      spawnPos.x,
-      spawnPos.y,
-      spawnPos.z,
-      0, 0, 0
+      x - Math.sin(heading) * SPAWN_DISTANCE,
+      y + Math.cos(heading) * SPAWN_DISTANCE,
+      z,
+      0, 0, heading
     );
+    vehicle.dimension = player.dimension;
 
     // Place the admin into the driver's seat
-    player.setIntoVehicle(vehicle, 1);
+    player.setIntoVehicle(vehicle, DRIVER_SEAT);
 
     PermissionManager.sendSuccess(player, `Vehicle '${modelName}' has been spawned!`);
     PermissionManager.log(player, 'car', args);
   } catch (err) {
-    PermissionManager.sendError(player, `Invalid vehicle model: '${modelName}'`);
+    PermissionManager.sendError(player, `Could not spawn vehicle '${modelName}'. Is the model name valid?`);
+    alt.logError(`[Admin Commands] carCommand error: ${err}`);
   }
 }

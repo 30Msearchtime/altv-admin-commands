@@ -1,11 +1,13 @@
 # ⚙️ alt:V Admin Commands 🚀
 
+> ⚠️ **Archived:** alt:V has been shut down, so this project is no longer maintained. The final version compiles without errors but was not tested on a live alt:V server.
+
 > ✨ **Lightweight, standalone, and fully TypeScript-powered!** Manage your server admins and commands effortlessly.
 
 A modern, type-safe TypeScript script for alt:V multiplayer servers providing a robust admin command system with logging and permissions.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![alt:V](https://img.shields.io/badge/alt:V-JS%20v2-blue)](https://altv.mp)
+[![alt:V](https://img.shields.io/badge/alt:V-JS%20v1-blue)](https://altv.mp)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue)](https://www.typescriptlang.org/)
 
 ---
@@ -70,15 +72,15 @@ resources = [
 > ⚠️ `chat` **must** be listed before `altv-admin-commands`, otherwise commands will not register.
 
 ### 5. Configure admins
-Edit `shared/config.ts` and add your admin player names:
+Edit `shared/config.ts` and add the Social Club IDs of your admins:
 ```typescript
 export const config: AdminConfig = {
-  admins: ["YourPlayerName", "AnotherAdmin"],
+  admins: ["123456789", "987654321"],
   // ... rest of config
 };
 ```
 
-> ⚠️ Admin names are **case-sensitive** and matched against `player.name`. For production use, consider switching to `player.hwidHash` or `player.socialID` for spoofing protection.
+> 💡 Don't know the ID? Let the player run `/heal` once: the server log shows the `socialID` of everyone who is denied. Rebuild with `npm run build` after changing the config.
 
 ### 6. Restart your server 🎮  
 
@@ -87,17 +89,17 @@ export const config: AdminConfig = {
 ## 🛠️ Configuration
 
 Edit `shared/config.ts` to customize the admin system.  
-You can define admin names, enable/disable logging, and set permissions for each command.
+You can define admins, enable/disable logging, and set permissions for each command.
 
 **Example:**
 ```typescript
 export const config: AdminConfig = {
-  admins: ["PlayerName1", "PlayerName2"],
+  admins: ["123456789", "987654321"],
   enableLogging: true,
   permissions: {
     heal: [],
     armor: [],
-    car: ["PlayerName1"],  // Only PlayerName1 can spawn cars
+    car: ["123456789"],  // Only this admin can spawn cars
     tp: []
   }
 };
@@ -119,6 +121,7 @@ altv-admin-commands/
 │   │   └── tp.ts
 │   ├── utils/
 │   │   └── permissions.ts
+│   ├── chat.d.ts
 │   └── server.ts
 ├── shared/
 │   └── config.ts
@@ -155,18 +158,18 @@ export function yourCommand(player: alt.Player, args: string[]): void {
 ```
 
 ### Step 2: Register your command
-In `server/server.ts`, inside the `setupCommands` function:
+In `server/server.ts`, add it to the `commands` object:
 ```typescript
 import { yourCommand } from './commands/yourcommand.js';
 
-// Inside setupCommands():
-chat.registerCmd('yourcommand', (player: alt.Player, ...args: string[]) => {
-  yourCommand(player, args);
-});
+const commands = {
+  // ... existing commands
+  yourcommand: yourCommand
+};
 ```
 
 ### Step 3: Add permission config
-Update `shared/config.ts`:
+Update `shared/config.ts` (also add `yourcommand: string[]` to the `AdminConfig` interface):
 ```typescript
 permissions: {
   heal: [],
@@ -197,12 +200,12 @@ npm run build
 
 ### Commands not working
 - Ensure `chat` resource loads **before** `altv-admin-commands` in `server.toml`
-- Verify admin player names are correct (case-sensitive)
+- Verify the Social Club IDs in `shared/config.ts` are correct
 - Check console logs for build errors
 - Look for `[Admin Commands] Successfully loaded 4 admin commands` in the server log to confirm the resource started correctly
 
 ### No feedback messages in chat
-- Feedback messages are sent via `player.emit('chat:message', ...)` — make sure your `chat` resource handles this event on the client side
+- Feedback messages are sent via `chat.send(...)` — make sure you use the official `chat` resource or one with the same exports
 
 ### TypeScript errors
 - Run `npm install` to ensure all types are installed
@@ -215,42 +218,9 @@ npm run build
 
 ---
 
-## 🤝 Contributing
-
-Contributions are always welcome!  
-To contribute:
-
-1. Fork the repository  
-2. Create your branch (`git checkout -b feature/AmazingFeature`)  
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)  
-4. Push your branch (`git push origin feature/AmazingFeature`)  
-5. Open a Pull Request  
-
----
-
 ## 📜 License
 
 Licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
-
----
-
-## 💬 Support
-
-If you encounter any issues or need help:
-- Open an issue on GitHub  
-- Check existing issues  
-- Join the official [alt:V Discord](https://discord.altv.mp) for help  
-
----
-
-## 🗺️ Roadmap
-
-- [ ] `/freeze` command  
-- [ ] `/kick` and `/ban` commands  
-- [ ] `/noclip` command  
-- [ ] Web-based admin panel  
-- [ ] Database integration for persistent permissions  
-- [ ] Multi-language support  
 
 ---
 
